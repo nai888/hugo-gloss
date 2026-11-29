@@ -12,7 +12,7 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- $txt := trim .Inner "\n\t\r " -}}
+{{- $txt := trim (.Inner | $.Page.RenderString (dict "display" "inline")) "\n\t\r " -}}
 {{- $type := "W" -}}
 {{- if $free -}}{{- $type = "F" -}}{{- end -}}
 {{- $entry := dict "type" $type "line" $line "content" $txt -}}
