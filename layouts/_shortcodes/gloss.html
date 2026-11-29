@@ -4,6 +4,7 @@
   {{- $abbrs = merge $abbrs (dict (string .abbr) (.meaning | default "")) -}}
 {{- end -}}
 
+{{- /* Collect tier lines registered by gline via .Parent scratch */ -}}
 {{- $lines := .Scratch.Get "msn-gloss-lines" | default slice -}}
 
 {{- $maxWords := 0 -}}
@@ -35,21 +36,7 @@
               <p class="gl-{{ $wl.line }}">{{ $tok | safeHTML }}</p>
             {{- else if eq $wl.line "gloss" -}}
               {{- $disp := replace $tok "_" " " -}}
-              {{- $masked := replaceRE `[-.=:]` "\u0001" $disp -}}
-              {{- $parts := split $masked "\u0001" -}}
-              {{- $seps := findRE `[-.=:]` $disp -}}
-              <p class="gl-{{ $wl.line }}">
-              {{- range $i, $p := $parts -}}
-                {{- if ne $p "" -}}
-                  {{- if isset $abbrs $p -}}
-                    <abbr class="gl-abbr" title="{{ index $abbrs $p }}">{{ $p }}</abbr>
-                  {{- else -}}
-                    {{ replaceRE `([A-Z][A-Z0-9]*)` `<span class="gl-abbr">$1</span>` ($p | htmlEscape) | safeHTML }}
-                  {{- end -}}
-                {{- end -}}
-                {{- if lt $i (len $seps) -}}{{ index $seps $i }}{{- end -}}
-              {{- end -}}
-              </p>
+              <p class="gl-{{ $wl.line }}">{{ partial "gloss-abbrs" (dict "content" $disp "abbrs" $abbrs) }}</p>
             {{- else -}}
               <p class="gl-{{ $wl.line }}">{{ replace $tok "_" " " | htmlEscape }}</p>
             {{- end -}}

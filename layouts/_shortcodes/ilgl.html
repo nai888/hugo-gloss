@@ -1,0 +1,6 @@
+{{- $inner := .Inner -}}
+{{- $abbrs := dict -}}
+{{- range site.Params.glossary -}}
+  {{- $abbrs = merge $abbrs (dict (string .abbr) (.meaning | default "")) -}}
+{{- end -}}
+{{- partial "gloss-abbrs" (dict "content" $inner "abbrs" $abbrs) -}}

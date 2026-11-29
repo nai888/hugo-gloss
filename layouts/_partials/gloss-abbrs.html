@@ -1,0 +1,24 @@
+{{- /* Wraps glossary abbreviations (and falls back to small-caps spans
+       for unlisted caps runs) in free-form text, leaving any HTML tags
+       in the content untouched. Expects dict: content, abbrs */ -}}
+{{- $out := "" -}}
+{{- range $seg := findRE `<[^>]+>|[^<]+` .content -}}
+  {{- if strings.HasPrefix $seg "<" -}}
+    {{- $out = printf "%s%s" $out $seg -}}
+  {{- else -}}
+    {{- $masked := replaceRE `[-.=:]` "\u0001" $seg -}}
+    {{- $parts := split $masked "\u0001" -}}
+    {{- $seps := findRE `[-.=:]` $seg -}}
+    {{- range $i, $p := $parts -}}
+      {{- if ne $p "" -}}
+        {{- if isset $.abbrs $p -}}
+          {{- $out = printf "%s<abbr class=\"gl-abbr\" title=\"%s\">%s</abbr>" $out (index $.abbrs $p) $p -}}
+        {{- else -}}
+          {{- $out = printf "%s%s" $out (replaceRE `([A-Z][A-Z0-9]*)` `<span class="gl-abbr">$1</span>` ($p | htmlEscape) | safeHTML) -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if lt $i (len $seps) -}}{{- $out = printf "%s%s" $out (index $seps $i) -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $out | safeHTML -}}
