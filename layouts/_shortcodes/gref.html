@@ -1,0 +1,28 @@
+{{- $name := "" -}}
+{{- if .IsNamedParams -}}
+  {{- $name = .Get "name" -}}
+{{- else -}}
+  {{- $name = .Get 0 -}}
+{{- end -}}
+
+{{- /* Find this page's gloss shortcodes in document order; the nth one
+       is exactly what the CSS counter will number it. */ -}}
+{{- $num := 0 -}}
+{{- $found := false -}}
+{{- range $i, $tag := findRE `\{\{[<%]\s*gloss(\s[^>]*)?[>%]\}\}` $.Page.RawContent -}}
+  {{- $m := findRE `name="[^"]*"` $tag -}}
+  {{- $n := "" -}}
+  {{- if gt (len $m) 0 -}}
+    {{- $n = strings.TrimPrefix `name="` (index $m 0) | strings.TrimSuffix `"` -}}
+  {{- end -}}
+  {{- if eq $n $name -}}
+    {{- $num = add $i 1 -}}
+    {{- $found = true -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if $found -}}
+<a class="gloss-ref" href="#gloss-{{ $name }}">{{ $num }}</a>
+{{- else -}}
+{{- /* unknown name: emit nothing rather than a wrong number */ -}}
+{{- end -}}

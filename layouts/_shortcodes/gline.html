@@ -1,0 +1,21 @@
+{{- $line := "" -}}
+{{- $free := false -}}
+{{- if .IsNamedParams -}}
+  {{- with .Get "line" -}}{{- $line = . -}}{{- end -}}
+  {{- with .Get "free" -}}{{- $free = true -}}{{- end -}}
+{{- else -}}
+  {{- range $i, $v := .Params -}}
+    {{- if eq $i 0 -}}
+      {{- $line = $v -}}
+    {{- else if eq $v "free" -}}
+      {{- $free = true -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $txt := trim .Inner "\n\t\r " -}}
+{{- $type := "W" -}}
+{{- if $free -}}{{- $type = "F" -}}{{- end -}}
+{{- $entry := dict "type" $type "line" $line "content" $txt -}}
+{{- with .Parent -}}
+  {{- .Scratch.Add "msn-gloss-lines" (slice $entry) -}}
+{{- end -}}

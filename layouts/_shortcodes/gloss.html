@@ -1,0 +1,66 @@
+{{- $inner := .Inner -}}
+{{- $name := .Get "name" | default "" -}}
+{{- /* Abbreviation lookup from site params: list of {abbr, meaning} */ -}}
+{{- $abbrs := dict -}}
+{{- range site.Params.glossary -}}
+  {{- $abbrs = merge $abbrs (dict (string .abbr) (.meaning | default "")) -}}
+{{- end -}}
+
+{{- /* Collect tier lines registered by gline via .Parent scratch */ -}}
+{{- $lines := .Scratch.Get "msn-gloss-lines" | default slice -}}
+
+{{- $maxWords := 0 -}}
+{{- range $ln := $lines -}}
+  {{- if eq $ln.type "W" -}}
+    {{- $norm := trim (replaceRE `\s+` " " $ln.content) " " -}}
+    {{- if gt (len (split $norm " ")) $maxWords -}}
+      {{- $maxWords = len (split $norm " ") -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+<figure class="gloss"{{ with $name }} id="gloss-{{ . }}"{{ end }}>
+{{- $wordsDone := false -}}
+{{- range $ln := $lines -}}
+  {{- if eq $ln.type "F" -}}
+    <p class="gl-{{ $ln.line }} gl-free">{{ $ln.content }}</p>
+  {{- else if not $wordsDone -}}
+    {{- $wordsDone = true -}}
+    <div class="gl-words">
+    {{- range $w := seq $maxWords -}}
+      <div class="gl-word">
+      {{- range $wl := $lines -}}
+        {{- if eq $wl.type "W" -}}
+          {{- $norm := trim (replaceRE `\s+` " " $wl.content) " " -}}
+          {{- $tok := "" -}}
+          {{- if le $w (len (split $norm " ")) -}}{{- $tok = index (split $norm " ") (sub $w 1) -}}{{- end -}}
+          {{- if ne $tok "" -}}
+            {{- $disp := replace $tok "_" " " -}}
+            {{- if eq $wl.line "gloss" -}}
+              {{- $masked := replaceRE `[-.=:]` "\u0001" $disp -}}
+              {{- $parts := split $masked "\u0001" -}}
+              {{- $seps := findRE `[-.=:]` $disp -}}
+              <p class="gl-{{ $wl.line }}">
+              {{- range $i, $p := $parts -}}
+                {{- if ne $p "" -}}
+                  {{- if isset $abbrs $p -}}
+                    <abbr class="gl-abbr" title="{{ index $abbrs $p }}">{{ $p }}</abbr>
+                  {{- else -}}
+                    {{ replaceRE `([A-Z][A-Z0-9]*)` `<span class="gl-abbr">$1</span>` ($p | htmlEscape) | safeHTML }}
+                  {{- end -}}
+                {{- end -}}
+                {{- if lt $i (len $seps) -}}{{ index $seps $i }}{{- end -}}
+              {{- end -}}
+              </p>
+            {{- else -}}
+              <p class="gl-{{ $wl.line }}">{{ $disp }}</p>
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      </div>
+    {{- end -}}
+    </div>
+  {{- end -}}
+{{- end -}}
+</figure>
