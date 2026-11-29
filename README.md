@@ -89,7 +89,7 @@ Note that the specific classes you use will depend on the line names you give to
 
 ### Glossary
 
-You can add a glossary of glossing terms to your `hugo.toml` file params. If your gloss line includes items that match items within the glossary, they will be shown using `<abbr>` so that the viewer can hover the mouse over the item to see the definition. For example:
+You can add a glossary of glossing terms to your `hugo.toml` params. If your gloss line includes items that match items within the glossary, they will be shown using `<abbr>` so that the viewer can hover the mouse over the item to see the definition. For example:
 
 ```toml
 [[params.glossary]]
@@ -112,7 +112,7 @@ To create an interlinear gloss, use a combination of the `gloss` and `gline` sho
   {{< gline line="source-free" free=true >}}Die Umgangssprache ist ein Teil des menschlichen Organismus und nicht weniger kompliziert als dieser.{{< /gline >}}
   {{< gline line="source" >}}die umgangssprache ist ein teil des mensch -lich -en organismus und nicht wenig -er kompliziert als dies -er.{{< /gline >}}
   {{< gline line="gloss" >}}DET.NOM.F.SG colloquial_language be.3SG.PRS DET.NOM.M.SG part DET.GEN.M.SG human -ADJ -AGR.GEN.M.SG organism and NEG less -CMPR complicated CMPR DET -AGR.M.SG{{< /gline >}}
-  {{< gline line="trans" free=true >}}‘Colloquial language is a part of the human organism and is not less complicated than it.’ &mdash; Wittgenstein, <i>Tractatus Logico-Philosophicus</i>, 4.002{{< /gline >}}
+  {{< gline line="trans" free=true >}}‘Colloquial language is a part of the human organism and is not less complicated than it.’ &mdash; Wittgenstein{{< /gline >}}
 {{< /gloss >}}
 ```
 
