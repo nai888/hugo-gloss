@@ -1,5 +1,5 @@
 # Hugo Gloss
-A Hugo "theme" containing shortcodes for linguistic [interlinear glosses](https://en.wikipedia.org/wiki/Interlinear_gloss). Inspired by [leipzig.js](https://github.com/bdchauvette/leipzig.js/), adapted for Hugo static sites with zero JavaScript required.
+A Hugo "theme" containing shortcodes for linguistic [interlinear glosses](https://en.wikipedia.org/wiki/Interlinear_gloss). Inspired by [leipzig.js](https://github.com/bdchauvette/leipzig.js/), adapted for Hugo static sites with zero JavaScript required. It functions very similarly to [Hugo Ref](https://github.com/nai888/hugo-ref), and can be used either jointly or independently.
 
 ## Setup
 
