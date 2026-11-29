@@ -160,3 +160,15 @@ The CSS will add autonumbering to each gloss. The glosses are then available to 
 If styled properly, the above example will output something that looks like this:
 
 ![Interlinear Gloss Example](./static/hugo-gloss-example.png)
+
+You can also use the shortcode `ilgl` for inline glosses, either within a numbered example (like the interlinear glosses) or within body text.
+
+```markdown
+Within any paragraph of text, you can add an inline gloss, like {{< ilgl >}}INF{{< /ilgl >}} for example.
+
+You can also use inline glossing within a numbered example like this:
+
+{{< gloss name="inline-example" >}}
+  {{< gline free=true >}}This is an example with a gloss ({{< ilgl >}}INF{{< /ilg >}}){{< /gline >}}
+{{< /gloss >}}
+```
