@@ -1,29 +1,24 @@
 {{- $inner := .Inner -}}
-{{- $name := .Get "name" | default "" -}}
-{{- /* Abbreviation lookup from site params: list of {abbr, meaning} */ -}}
 {{- $abbrs := dict -}}
 {{- range site.Params.glossary -}}
   {{- $abbrs = merge $abbrs (dict (string .abbr) (.meaning | default "")) -}}
 {{- end -}}
 
-{{- /* Collect tier lines registered by gline via .Parent scratch */ -}}
 {{- $lines := .Scratch.Get "msn-gloss-lines" | default slice -}}
 
 {{- $maxWords := 0 -}}
 {{- range $ln := $lines -}}
   {{- if eq $ln.type "W" -}}
-    {{- $norm := trim (replaceRE `\s+` " " $ln.content) " " -}}
-    {{- if gt (len (split $norm " ")) $maxWords -}}
-      {{- $maxWords = len (split $norm " ") -}}
-    {{- end -}}
+    {{- $n := len (findRE `<[^>]+>[^<]*</[^>]+>|\S+` $ln.content) -}}
+    {{- if gt $n $maxWords -}}{{- $maxWords = $n -}}{{- end -}}
   {{- end -}}
 {{- end -}}
 
-<figure class="gloss"{{ with $name }} id="gloss-{{ . }}"{{ end }}>
+<figure class="gloss">
 {{- $wordsDone := false -}}
 {{- range $ln := $lines -}}
   {{- if eq $ln.type "F" -}}
-    <p class="gl-{{ $ln.line }} gl-free">{{ $ln.content }}</p>
+    <p class="gl-{{ $ln.line }} gl-free">{{ $ln.content | safeHTML }}</p>
   {{- else if not $wordsDone -}}
     {{- $wordsDone = true -}}
     <div class="gl-words">
@@ -31,12 +26,15 @@
       <div class="gl-word">
       {{- range $wl := $lines -}}
         {{- if eq $wl.type "W" -}}
-          {{- $norm := trim (replaceRE `\s+` " " $wl.content) " " -}}
+          {{- $toks := findRE `<[^>]+>[^<]*</[^>]+>|\S+` $wl.content -}}
           {{- $tok := "" -}}
-          {{- if le $w (len (split $norm " ")) -}}{{- $tok = index (split $norm " ") (sub $w 1) -}}{{- end -}}
+          {{- if le $w (len $toks) -}}{{- $tok = index $toks (sub $w 1) -}}{{- end -}}
           {{- if ne $tok "" -}}
-            {{- $disp := replace $tok "_" " " -}}
-            {{- if eq $wl.line "gloss" -}}
+            {{- if strings.Contains $tok "<" -}}
+              {{- /* token carries its own HTML: pass through untouched */ -}}
+              <p class="gl-{{ $wl.line }}">{{ $tok | safeHTML }}</p>
+            {{- else if eq $wl.line "gloss" -}}
+              {{- $disp := replace $tok "_" " " -}}
               {{- $masked := replaceRE `[-.=:]` "\u0001" $disp -}}
               {{- $parts := split $masked "\u0001" -}}
               {{- $seps := findRE `[-.=:]` $disp -}}
@@ -53,7 +51,7 @@
               {{- end -}}
               </p>
             {{- else -}}
-              <p class="gl-{{ $wl.line }}">{{ $disp }}</p>
+              <p class="gl-{{ $wl.line }}">{{ replace $tok "_" " " | htmlEscape }}</p>
             {{- end -}}
           {{- end -}}
         {{- end -}}
