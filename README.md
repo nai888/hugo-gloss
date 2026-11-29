@@ -155,7 +155,7 @@ When the Hugo site is generated, it will turn the above code into the following 
 </figure>
 ```
 
-The CSS will add autonumbering to each gloss. The glosses are then available to reference via hyperlink from anywhere else on the page using the `gref` shortcode, which will correctly insert the correct figure number even if placed prior to the referenced figure (as in the above example). **Note:** `name` on the `gloss` shortcode is optional, but must be present and unique for any references to work.
+The CSS will add autonumbering to each gloss. The glosses are then available to reference via hyperlink from anywhere else on the page using the `gref` shortcode, which will correctly insert the correct figure number even if placed prior to the referenced figure (as in the above example). **Note:** `name` on the `gloss` shortcode is optional, but must be present and unique in order to reference it.
 
 If styled properly, the above example will output something that looks like this:
 
